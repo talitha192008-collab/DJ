@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<style>:root{color-scheme:dark}body{font:14px system-ui;background:#151922;color:#eef;max-width:480px;margin:auto;padding:12px}input,button{font:inherit;padding:9px;margin:2px;border-radius:8px;border:1px solid #444c5e;background:#242a37;color:#eef}.card{border:1px solid #444c5e;border-radius:12px;padding:8px;margin:8px 0}.card input[type=number]{width:70px}</style>
+<div id="adminbox"><h2>🔐 Admin</h2><div id="login"><input type="password" id="pw" placeholder="Password"><button id="go">Login</button></div><p id="msg"></p>
+<div id="adpanel" hidden><h3>💎 Plans</h3><div id="eplans"></div><button id="add">➕ Naya plan</button><button id="save">💾 Save</button><h3>💰 Payments</h3><button id="ref">🔄 Refresh</button><div id="orders"></div></div></div>
+<script>
+(()=>{let pass,data;const $=s=>document.querySelector(s),el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},say=t=>$('#msg').textContent=t;
+function call(extra){fetch('/api/admin',{method:'POST',body:JSON.stringify({pass,...extra})}).then(r=>r.json()).then(j=>{if(j.error)return say(j.error);data=j;say(extra&&extra.action==='plans'?'✅ Save ho gaya':'');draw()}).catch(()=>say('Server band hai. npm start chalao.'))}
+function draw(){$('#login').hidden=true;$('#adpanel').hidden=false;drawPlans();const o$=$('#orders');o$.textContent=data.orders.length?'':'Abhi koi payment nahi';
+data.orders.forEach(o=>{const c=el('div',`UTR ${o.utr} · ₹${o.plan.price} · ${o.status} `);c.className='card';if(o.status==='pending')['approved','rejected'].forEach(a=>{const b=el('button',a==='approved'?'✅ Approve':'❌ Reject');b.onclick=()=>call({action:a,utr:o.utr});c.append(b)});o$.append(c)})}
+function drawPlans(){$('#eplans').textContent='';data.plans.forEach((p,n)=>{const c=el('div');c.className='card';
+[['name','Naam'],['price','₹'],['days','Din'],['songs','Gaane']].forEach(([k,t])=>{const l=el('label',t+' '),i=el('input');i.type=k==='name'?'text':'number';i.value=p[k];i.oninput=()=>p[k]=k==='name'?i.value:+i.value;l.append(i);c.append(l)});
+const l=el('label','FX + Filter '),x=el('input');x.type='checkbox';x.checked=p.fx;x.onchange=()=>p.fx=x.checked;l.append(x);const d=el('button','🗑️ Plan hatao');d.onclick=()=>{data.plans.splice(n,1);drawPlans();say('Hatane ke liye Save dabao')};c.append(l,d);$('#eplans').append(c)})}
+$('#go').onclick=()=>{pass=$('#pw').value;call()};$('#ref').onclick=()=>call();$('#save').onclick=()=>call({action:'plans',plans:data.plans});
+$('#add').onclick=()=>{data.plans.push({id:'p'+Date.now(),name:'Naya',price:99,days:30,songs:2,fx:false});drawPlans()}})();
+</script>

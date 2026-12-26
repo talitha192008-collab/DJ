@@ -1,0 +1,117 @@
+<!doctype html><html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d12"><title>DJ Mixer Pro</title>
+<style>
+:root{color-scheme:dark;--a:#21d4fd;--b:#ff9124}*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#0b0d12;color:#eef;font:12px system-ui,sans-serif}
+body{display:flex;flex-direction:column;max-width:480px;margin:auto;height:100dvh;padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom)}
+header,nav,.row{display:flex;gap:5px;align-items:center}header{justify-content:space-between;padding:6px 2px}
+button,.btn{font:inherit;font-weight:700;color:#eef;background:linear-gradient(#323846,#1d212b);border:1px solid #444c5e;border-radius:8px;padding:8px 4px;text-align:center}
+.row>*,nav>*{flex:1}.row>#x{flex:9}.on{background:var(--c,#7c5cff)!important;color:#000!important}
+main,#play{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
+#decks{display:grid;grid-template-columns:1fr 1fr;gap:6px}.deck{--c:var(--a);background:#151922;border-radius:12px;padding:5px;min-width:0;display:flex;flex-direction:column;gap:4px}.deck+.deck{--c:var(--b)}
+.name{color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.jog{width:min(100%,18dvh);aspect-ratio:1;margin:auto;border-radius:50%;border:5px solid #767f91;outline:2px solid var(--c);background:repeating-radial-gradient(#08080a 0 3px,#20222a 3px 4px);position:relative;touch-action:none}
+.spin{position:absolute;inset:0;animation:s 1.8s linear infinite paused}.spin:before{content:"";position:absolute;left:calc(50% - 2px);top:3px;width:4px;height:28%;background:#fff}.spin:after{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--c)}
+.live .spin{animation-play-state:running}@keyframes s{to{transform:rotate(360deg)}}
+input[type=range]{width:100%;accent-color:var(--c,#7c5cff);min-height:24px}
+#panel{flex:1;min-height:0;background:#151922;border-radius:12px;padding:6px;overflow:auto}
+.tab{display:none;height:100%;grid-template-columns:1fr 1fr;gap:4px 10px;align-content:space-evenly}.tab.show{display:grid}
+.tab>div{--c:var(--a);min-width:0}.tab>div+div{--c:var(--b)}label{display:grid;grid-template-columns:42px 1fr;align-items:center}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:4px}.full{grid-column:1/-1}#list div{display:flex;gap:5px;align-items:center;margin-top:4px}#list span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{padding:6px 0}iframe{flex:1;border:0;border-radius:12px;width:100%}[hidden]{display:none!important}
+#sheet{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:16px}#card{background:#1a1f2b;border-radius:16px;padding:16px;width:100%;max-width:340px;display:grid;gap:8px;justify-items:center;text-align:center;max-height:95dvh;overflow:auto}
+#utr{width:100%;padding:10px;border-radius:8px;user-select:text;-webkit-user-select:text}#qr{background:#fff;padding:8px}#qr:empty{display:none}
+body{background:linear-gradient(160deg,#2a0845,#0b0d12 45%,#04263a)}
+header b{font-size:17px;background:linear-gradient(90deg,#ff2fb3,#ffd21f,#21d4fd,#ff2fb3);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:g 3s linear infinite}
+@keyframes g{to{background-position:200%}}#st{background:linear-gradient(90deg,#ff2fb3,#7c5cff)}
+.deck{border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}.live .jog{box-shadow:0 0 22px var(--c)}
+.deck .pp{background:var(--c);color:#000}#panel{border:1px solid #ff2fb366}nav button{padding:10px 2px;border-radius:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.g3 button{padding:12px 2px}#rec{grid-column:1/-1;text-align:center}#rec audio{width:100%}
+@media(prefers-reduced-motion:reduce){header b,.spin{animation:none}}
+.wave{width:100%;height:30px;background:#05070a;border-radius:6px;touch-action:none}.deck .row.x button{font-size:10px;padding:6px 1px}
+</style></head><body>
+<header><b>🎉 DJ PARTY MIXER 🔥</b><button id="st">👑 Upgrade</button></header>
+<main><div id="play"><div id="decks"></div>
+<div class="row"><span>A</span><input type="range" id="x" min="0" max="1" step=".01" value=".5" aria-label="Crossfader"><span>B</span></div>
+<div class="row" id="tabs"><button data-t="mix" class="on">🎚️ Mixer</button><button data-t="fx">✨ FX</button><button data-t="pad">🥁 Pads</button><button data-t="more">🪩 Party</button></div>
+<div id="panel"><div class="tab show" id="mix"></div><div class="tab" id="fx"></div><div class="tab" id="pad"></div>
+<div class="tab" id="more"><div class="full g3"><button id="auto">🔀 Auto Mix</button><button id="recb">⏺️ Record</button><button id="party">🎊 Party!</button>
+<button data-x="back,0">⏪ A</button><button data-x="brake,0">🛑 Brake A</button><button data-x="fwd,0">⏩ A</button>
+<button data-x="back,1">⏪ B</button><button data-x="brake,1">🛑 Brake B</button><button data-x="fwd,1">⏩ B</button>
+<button data-x="bass,0">🔇 Bass A</button><span></span><button data-x="bass,1">🔇 Bass B</button></div><div id="rec"></div></div>
+<div class="tab" id="songs"><div class="full"><label class="btn" style="display:block">＋ Gaana add karo<input type="file" id="f" accept="audio/*" multiple hidden></label><div id="list"></div></div></div></div></div>
+<iframe id="adm" title="Admin" hidden></iframe></main>
+<nav><button id="n1" class="on">🎛️ DJ</button><button id="n3">🎵 Songs</button><button id="n4">💎 Plans</button><button id="n2">🔐 Admin</button></nav>
+<div id="sheet" hidden><div id="card"><b>Plan chuno (30 din)</b><div class="row" id="plans" style="width:100%"></div><div id="qr"></div><a id="upi" style="color:var(--a)"></a><input id="utr" inputmode="numeric" maxlength="12" placeholder="Pay karke 12 digit UTR likho"><div class="row" style="width:100%"><button id="send">Bhejo</button><button id="close">Band karo</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),decks=[],songs=[];
+const alert=t=>{const e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;left:10px;right:10px;top:50px;z-index:9;background:#7c5cff;color:#fff;padding:12px;border-radius:10px;text-align:center';document.body.append(e);setTimeout(()=>e.remove(),2500)};let ctx,master,limit=1,fx=false,plan,token=localStorage.getItem('t');
+const sl=(k,n,min,max,v)=>`<label>${n}<input type="range" data-k="${k}" min="${min}" max="${max}" step=".01" value="${v}"></label>`;
+['A','B'].forEach((n,i)=>{const make=(c,h)=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;return e};
+const el=make('deck',`<div class="name">Deck ${n}</div><div class="jog"><div class="spin"></div></div><canvas class="wave" width="300" height="40" aria-label="Waveform"></canvas><div class="row"><button class="cue">🎯</button><button class="pp">▶</button><button class="loop">🔁</button></div><div class="row x"><button class="sync">SYNC</button><button class="key">🔑 Key</button><button class="size">4 beat</button><button class="voc">🎤 Cut</button></div>`);$('#decks').append(el);
+const m=make('',sl('vol','Vol',0,1,1)+sl('hi','High',-30,9,0)+sl('mid','Mid',-30,9,0)+sl('low','Bass',-30,9,0)+sl('rate','Speed',.75,1.25,1));
+const f=make('',sl('filt','Filter',-1,1,0)+sl('echo','Echo',0,.8,0)+sl('rev','Reverb',0,1,0));
+const p=make('',`<b>Hot cue ${n}</b><div class="pads">${[1,2,3,4].map(x=>`<button class="hc">${x}</button>`).join('')}</div>`);
+$('#mix').append(m);$('#fx').append(f);$('#pad').append(p);
+const a=new Audio(),d={el,a,cue:0,loop:null,hot:[],k:{}};decks[i]=d;const q=s=>el.querySelector(s);
+[m,f].forEach(z=>z.querySelectorAll('[data-k]').forEach(r=>{d.k[r.dataset.k]=r;r.oninput=()=>apply(d)}));
+q('.pp').onclick=()=>{if(!a.src){alert('Pehle gaana add karo 🎵');return tab('songs')}init();a.paused?a.play():a.pause()};
+a.onplay=()=>{el.classList.add('live');q('.pp').textContent='❚❚'};a.onpause=()=>{el.classList.remove('live');q('.pp').textContent='▶'};
+q('.cue').onclick=()=>{if(a.paused)d.cue=a.currentTime;else{a.pause();a.currentTime=d.cue}};
+q('.loop').onclick=e=>{d.loop=d.loop===null?a.currentTime:null;e.target.classList.toggle('on',d.loop!==null)};
+d.unloop=()=>{d.loop=null;q('.loop').classList.remove('on')};
+p.querySelectorAll('.hc').forEach((b,j)=>b.onclick=()=>{if(!a.src)return;if(d.hot[j]===undefined){d.hot[j]=a.currentTime;b.classList.add('on')}else{d.unloop();a.currentTime=d.hot[j]}});
+d.pads=p;const cv=q('.wave'),g=cv.getContext('2d');d.beats=4;d.len=()=>d.beats*60/(d.song&&d.song.bpm||120);
+d.draw=()=>{g.clearRect(0,0,300,40);const s=d.song;q('.name').textContent=s?(s.bpm?s.bpm+' BPM · ':'')+s.name:'Deck '+n;if(!s||!s.peaks)return;const at=a.duration?a.currentTime/a.duration*300:0;s.peaks.forEach((v,x)=>{g.fillStyle=x<at?'#fff':i?'#ff9124':'#21d4fd';const h=Math.max(1,v*38);g.fillRect(x,20-h/2,1,h)});g.fillStyle='#ff2fb3';g.fillRect(at,0,2,40)};
+cv.onpointerdown=e=>{if(a.duration){const r=cv.getBoundingClientRect();d.unloop();a.currentTime=(e.clientX-r.left)/r.width*a.duration;d.draw()}};a.ontimeupdate=a.onseeked=()=>d.draw();
+q('.key').onclick=e=>{d.lock=e.target.classList.toggle('on');apply(d)};
+q('.size').onclick=e=>{d.beats=d.beats===8?1:d.beats*2;e.target.textContent=d.beats+' beat'};
+q('.voc').onclick=e=>{d.voc=e.target.classList.toggle('on');init();apply(d)};
+q('.sync').onclick=()=>{const o=decks[1-i];if(!(d.song&&d.song.bpm&&o.song&&o.song.bpm))return alert('Dono deck par gaana lagao, BPM aane do');let r=o.song.bpm*o.a.playbackRate/d.song.bpm;while(r>1.5)r/=2;while(r<.67)r*=2;if(r<.75||r>1.25)return alert('In dono ki speed bahut alag hai');d.k.rate.step='any';d.k.rate.value=r;apply(d);alert('Speed match ho gayi ✅')};
+const jog=q('.jog');let last=null;const ang=e=>{const r=jog.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+jog.onpointerdown=e=>{last=ang(e);jog.setPointerCapture(e.pointerId)};jog.onpointerup=jog.onpointercancel=()=>last=null;
+jog.onpointermove=e=>{if(last===null||!a.duration)return;const now=ang(e),t=Math.atan2(Math.sin(now-last),Math.cos(now-last));last=now;d.unloop();a.currentTime=Math.max(0,a.currentTime+t*.3)};
+});
+$('#pad').insertAdjacentHTML('beforeend','<div class="full g3"><button data-p="150">🥁 Kick</button><button data-p="300">🪘 Tom</button><button data-p="700">📯 Horn</button><button data-p="1200">🚨 Siren</button><button data-p="2400">⚡ Laser</button><button data-p="90">💥 Boom</button></div>');
+setInterval(()=>decks.forEach(d=>{if(d.loop!==null&&d.a.currentTime>=d.loop+d.len())d.a.currentTime=d.loop}),30);
+async function analyze(file,song){try{const ac=new OfflineAudioContext(1,1,22050),buf=await ac.decodeAudioData(await file.arrayBuffer()),c=buf.getChannelData(0),step=Math.floor(buf.sampleRate/100),env=[];
+for(let i=0;i+step<=c.length;i+=step){let e=0;for(let j=i;j<i+step;j++)e+=c[j]*c[j];env.push(Math.sqrt(e/step))}
+const per=env.length/300,p=Array.from({length:300},(_,x)=>Math.max(0,...env.slice(Math.floor(x*per),Math.floor((x+1)*per)+1))),top=Math.max(...p)||1;song.peaks=p.map(v=>v/top);
+const on=env.map((v,i)=>Math.max(0,v-(env[i-1]||0))).slice(0,9000);let best=0,bpm=0;
+for(let b=70;b<=180;b++){const lag=6000/b,l=Math.floor(lag),fr=lag-l;let sum=0;for(let i=l+1;i<on.length;i++)sum+=on[i]*(on[i-l]*(1-fr)+on[i-l-1]*fr);sum/=on.length-l;if(sum>best){best=sum;bpm=b}}
+song.bpm=bpm;decks.forEach(d=>{if(d.song===song)d.draw()})}catch(e){}}
+function init(){if(ctx)return ctx.resume();ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+const ir=ctx.createBuffer(2,ctx.sampleRate*2,ctx.sampleRate);[0,1].forEach(c=>ir.getChannelData(c).forEach((_,i,b)=>b[i]=(Math.random()*2-1)*Math.pow(1-i/b.length,3)));
+decks.forEach(d=>{const F=(t,f)=>{const n=ctx.createBiquadFilter();n.type=t;n.frequency.value=f;return n},G=()=>ctx.createGain();
+d.hi=F('highshelf',3200);d.mid=F('peaking',1000);d.low=F('lowshelf',250);d.lp=F('lowpass',22000);d.hp=F('highpass',10);d.g=G();d.x=G();d.es=G();d.rs=G();
+const dl=ctx.createDelay(),fb=G(),rv=ctx.createConvolver();dl.delayTime.value=.375;fb.gain.value=.4;rv.buffer=ir;
+const src=ctx.createMediaElementSource(d.a),sp=ctx.createChannelSplitter(2),inv=G();d.dry=G();d.wet=G();inv.gain.value=-1;src.connect(d.dry).connect(d.hi);src.connect(sp);sp.connect(d.wet,0);sp.connect(inv,1);inv.connect(d.wet);d.wet.connect(d.hi);
+d.hi.connect(d.mid).connect(d.low).connect(d.lp).connect(d.hp).connect(d.g).connect(d.x).connect(master);
+d.g.connect(d.es).connect(dl).connect(fb).connect(dl);dl.connect(d.x);d.g.connect(d.rs).connect(rv).connect(d.x);apply(d)});mix()}
+function apply(d){const v=k=>+d.k[k].value;d.a.preservesPitch=!!d.lock;d.a.defaultPlaybackRate=d.a.playbackRate=v('rate');if(!ctx)return;
+d.g.gain.value=v('vol');d.dry.gain.value=d.voc?0:1;d.wet.gain.value=d.voc?1:0;['hi','mid','low'].forEach(k=>d[k].gain.value=v(k));const f=fx?v('filt'):0;d.lp.frequency.value=f<0?22000*Math.pow(.01,-f):22000;d.hp.frequency.value=f>0?10*Math.pow(400,f):10;d.es.gain.value=fx?v('echo'):0;d.rs.gain.value=fx?v('rev'):0}
+function mix(){if(!ctx)return;const x=+$('#x').value*Math.PI/2;decks[0].x.gain.value=Math.cos(x);decks[1].x.gain.value=Math.sin(x)}$('#x').oninput=mix;
+const sheet=()=>$('#sheet').hidden=false;$('#st').onclick=sheet;$('#close').onclick=()=>$('#sheet').hidden=true;
+function tab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('show',e.id===t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(t==='fx'&&!fx){alert('FX aur Filter ₹499 plan mein hain 🔒');return sheet()}tab(t)};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{init();const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime,f=+b.dataset.p;o.type=f===700?'sawtooth':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f<400?40:f*(f>1000?.4:1),t+.6);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(master);o.start();o.stop(t+.7)});
+function list(){const l=$('#list');l.textContent=`${songs.length}/${limit} gaane`;songs.forEach(s=>{const r=document.createElement('div'),n=document.createElement('span');n.textContent=s.name;r.append(n);decks.forEach((d,i)=>{const b=document.createElement('button');b.textContent='Deck '+'AB'[i];b.onclick=()=>{alert('Deck '+'AB'[i]+' par laga diya');d.a.src=s.url;d.cue=0;d.hot=[];d.unloop();d.pads.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));d.song=s;d.draw();apply(d)};r.append(b)});const x=document.createElement('button');x.textContent='🗑️';x.setAttribute('aria-label','Gaana hatao');x.onclick=()=>{decks.forEach(d=>{if(d.a.src===s.url){d.a.pause();d.a.removeAttribute('src');d.song=null;d.draw()}});songs.splice(songs.indexOf(s),1);list()};r.append(x);l.append(r)})}
+$('#f').onchange=e=>{for(const f of e.target.files){if(songs.length>=limit){alert(`Aapke plan mein ${limit} gaana hai. Upgrade karo.`);sheet();break}const song={name:f.name,url:URL.createObjectURL(f)};songs.push(song);analyze(f,song)}e.target.value='';list();decks.forEach((d,i)=>{if(!d.a.getAttribute('src')&&songs[i]){const b=$('#list').children[i];if(b)b.querySelectorAll('button')[i].click()}})};list();
+const nav=admin=>{$('#play').hidden=admin;$('#adm').hidden=!admin;if(admin&&!$('#adm').src)$('#adm').src='/admin';$('#n1').classList.toggle('on',!admin);$('#n2').classList.toggle('on',admin)};$('#n1').onclick=()=>nav(false);$('#n2').onclick=()=>nav(true);
+const api=(u,b)=>fetch(u,b&&{method:'POST',body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j});
+$('#st').addEventListener('click',()=>api('/api/plans').then(c=>{$('#plans').textContent='';c.plans.forEach(p=>{const b=document.createElement('button');b.textContent=`₹${p.price} · ${p.songs} gaane${p.fx?' + FX':''}`;b.onclick=()=>{plan=p;const link=`upi://pay?pa=${c.upi}&pn=DJ%20Mixer&am=${p.price}&cu=INR`;$('#upi').href=link;$('#upi').textContent='UPI app se ₹'+p.price+' pay karo';$('#qr').textContent='';new QRCode($('#qr'),{text:link,width:160,height:160})};$('#plans').append(b)})}));
+$('#send').onclick=()=>{if(!plan)return alert('Pehle plan chuno');api('/api/order',{plan:plan.id,utr:$('#utr').value}).then(j=>{localStorage.setItem('t',token=j.token);alert('Bhej diya. Approval ka wait karo.');check()}).catch(e=>alert(e.message))};
+function check(){if(token)api('/api/status?t='+token).then(j=>{limit=j.active?j.songs:1;fx=!!(j.active&&j.fx);$('#st').textContent=j.active?(fx?'Max ✓':'Pro ✓'):j.status==='pending'?'Pending…':j.status==='rejected'?'Rejected · Retry':'Free · Upgrade';if(!fx&&$('#fx').classList.contains('show'))tab('mix');decks.forEach(apply);list()})}
+$('#n3').onclick=()=>{nav(false);tab('songs')};$('#n4').onclick=()=>$('#st').click();$('#n1').addEventListener('click',()=>tab('mix'));
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.x.split(','),d=decks[i],a=d.a;
+if(k==='bass'){const r=d.k.low;r.value=b.classList.toggle('on')?-30:0;return apply(d)}if(!a.src)return tab('songs');
+if(k==='back')a.currentTime=Math.max(0,a.currentTime-4);if(k==='fwd')a.currentTime+=4;
+if(k==='brake'&&!a.paused){let r=a.playbackRate;const t=setInterval(()=>{r-=.07;if(r<.3){clearInterval(t);a.pause();apply(d)}else a.playbackRate=r},60)}});
+let fade;$('#auto').onclick=()=>{const x=$('#x'),from=+x.value,to=from<.5?1:0,d=decks[to],t0=Date.now();if(!d.a.src)return tab('songs');init();d.a.play();clearInterval(fade);fade=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/8000);x.value=from+(to-from)*p;mix();if(p===1)clearInterval(fade)},50)};
+let mr;$('#recb').onclick=e=>{init();if(mr&&mr.state==='recording'){mr.stop();e.target.textContent='⏺️ Record';return}if(!window.MediaRecorder)return alert('Is phone mein recording nahi chalti');
+const out=ctx.createMediaStreamDestination(),parts=[];master.connect(out);mr=new MediaRecorder(out.stream);mr.ondataavailable=v=>parts.push(v.data);
+mr.onstop=()=>{master.disconnect(out);const blob=new Blob(parts,{type:mr.mimeType}),url=URL.createObjectURL(blob),p=document.createElement('audio'),l=document.createElement('a');p.controls=true;p.src=url;l.href=url;l.download='mera-mix.'+(blob.type.includes('mp4')?'m4a':'webm');l.textContent='⬇️ Mix download karo';l.style.cssText='display:inline-block;padding:9px;margin:4px;border-radius:8px;background:#21d4fd;color:#000;font-weight:700';const del=document.createElement('button');del.textContent='🗑️ Recording hatao';del.onclick=()=>{URL.revokeObjectURL(url);$('#rec').replaceChildren()};$('#rec').replaceChildren(p,l,del);alert('Recording ready 🎧')};mr.start();e.target.textContent='⏹️ Stop'};
+$('#party').onclick=()=>{for(let i=0;i<40;i++){const c=document.createElement('span');c.textContent=['🎉','🎊','🪩','🔥','🎵'][i%5];c.style.cssText=`position:fixed;top:-30px;left:${Math.random()*95}%;font-size:22px;pointer-events:none;z-index:8`;document.body.append(c);c.animate([{transform:'none'},{transform:`translateY(110vh) rotate(${Math.random()*720}deg)`}],{duration:1500+Math.random()*1500}).onfinish=()=>c.remove()}};
+if(location.protocol==='file:')alert('File seedhe mat kholo. npm start chalake localhost:3000 kholo.');
+check();setInterval(check,10000);
+</script></body></html>
